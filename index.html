@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>風箏選股</title>
+<script>document.write('<link rel="stylesheet" href="css/style.css?t=' + Date.now() + '">');</script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="pill" id="pill" aria-label="切換指數"></button>
+    <h1 id="title">選股</h1>
+    <span class="asof" id="asof"></span>
+  </header>
+  <main id="main"><p class="loading">讀取資料中…</p></main>
+  <nav class="nav">
+    <button data-page="pick" class="on"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>選股</button>
+    <button data-page="wind"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>風度圖</button>
+  </nav>
+</div>
+<script>
+/* 每次開啟都加上時間參數，避免瀏覽器用到舊版的程式 */
+['rules', 'wind', 'pick', 'app'].forEach(n => document.write('<script src="js/' + n + '.js?t=' + Date.now() + '"><\/script>'));
+</script>
+</body>
+</html>
