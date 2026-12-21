@@ -1,0 +1,53 @@
+name: 更新資料
+
+on:
+  schedule:
+    - cron: "30 8 * * 1-5"    # 台北時間週一～週五 16:30：台股盤後
+    - cron: "0 23 * * 1-5"    # 台北時間週二～週六 07:00：美股收盤後
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 要更新什麼
+        type: choice
+        default: 台股
+        options: [台股, 美股, 全部]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 抓資料
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$SCHEDULE" = "0 23 * * 1-5" ] || [ "$MODE" = "美股" ]; then
+            python3 scripts/fetch.py --us
+          elif [ "$MODE" = "全部" ]; then
+            python3 scripts/fetch.py --all
+          else
+            python3 scripts/fetch.py
+          fi
+      - name: 提交更新後的資料
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "資料沒有變動"
+          else
+            git commit -m "更新資料 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
+            git push
+          fi
